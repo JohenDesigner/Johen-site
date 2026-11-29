@@ -1,4 +1,2 @@
-# configuração do deploy do frete: tem o e-mail pessoal de Johen (fica só neste computador)
-frete-worker/wrangler.toml
 frete-worker/.wrangler/
 frete-worker/node_modules/

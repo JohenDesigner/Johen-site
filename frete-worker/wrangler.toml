@@ -1,0 +1,10 @@
+name = "johen-frete"
+main = "worker.js"
+compatibility_date = "2026-10-01"
+
+[vars]
+# "1" = testa no sandbox do Melhor Envio (preços de mentira). Troque para "0" quando usar a conta de verdade.
+MELHOR_ENVIO_SANDBOX = "0"
+CONTATO = "johenartegrafica@gmail.com"
+
+# A chave NÃO fica aqui. Guarde com:  npx wrangler secret put MELHOR_ENVIO_TOKEN
