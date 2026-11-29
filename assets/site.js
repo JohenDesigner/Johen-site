@@ -447,12 +447,13 @@ function iniciarPedido() {
     if (nome.length < 2) return erroF("Escreva seu nome.", form.nome);
     if (tel.length < 10 || tel.length > 11) return erroF("Confira o WhatsApp: DDD + número, ex.: (11) 90000-0000.", form.whatsapp);
     if (!estadoPedido.itens.length) return erroF("Seu pedido está vazio.");
+    if (form.aceite && !form.aceite.checked) return erroF("Para finalizar, marque que você leu e concorda com os Termos de compra e a Política de trocas.", form.aceite);
     const eErro = ent.erro();
     if (eErro) { eErro.campo.scrollIntoView({ block: "center" }); msgF.textContent = eErro.txt; msgF.className = "form-msg erro"; eErro.campo.focus({ preventScroll: true }); return; }
     const btn = $("#f-enviar"); btn.disabled = true; btn.textContent = "Enviando…"; msgF.textContent = ""; msgF.className = "form-msg";
     try {
       const r = await fetch(HUB + "/site-pedido", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nome, whatsapp: tel, obs: form.obs.value.trim(), site: form.site.value, cupom: estadoPedido.cupom, entrega: ent.dados(),
+        body: JSON.stringify({ nome, whatsapp: tel, obs: form.obs.value.trim(), site: form.site.value, cupom: estadoPedido.cupom, entrega: ent.dados(), aceite: form.aceite?.checked ? form.aceite.value : "",
           itens: estadoPedido.itens.map(x => ({ c: x.c, id: x.id, nome: x.nome, desc: linhaItem(x), qtd: x.qtd || 1, total: x.total, cod: x.cod || "" })) }) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok || !d.ok) throw new Error(d.mensagem || "Não conseguimos registrar agora.");

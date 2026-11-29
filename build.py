@@ -41,6 +41,7 @@ SERVS = [  # slug, nome, foto, fundo, resumo
 # Pagamento online: preencha quando tiver. Vazio = a página do pedido explica que a chave/link vão pelo WhatsApp.
 PIX = "johenartegrafica@gmail.com"  # chave Pix = e-mail (trocada pelo Johen em 2026-11-18; antes era o CNPJ)
 PIX_RECEBEDOR = "JOSÉ HENRIQUE"  # nome que aparece no app do banco: o cliente confere antes de pagar
+VERSAO_DOCS = "29 de novembro de 2026"  # data dos Termos/Trocas/Privacidade: muda junto com o texto
 SINAL_PCT = 50  # sinal pago no Pix pra começar a produção; o restante na retirada
 MERCADO_PAGO = "" # link de pagamento do Mercado Pago
 # Arquivos do editor ("Personalize sem sair do site") → pasta "Pedidos do site" no Google Drive do Johen.
@@ -55,7 +56,7 @@ AVALIACOES = [   # copiadas do Google em 2026-10-30 (nota 5,0 · 118 avaliaçõe
   ("Jorge Silva", "excelente profissional atencioso caprichoso no trabalho que faz muito obrigado", 5),
 ]
 NOTA_GOOGLE, TOTAL_AVALIACOES = "5,0", 118
-# Formulário de orçamento da home → FormSubmit (código que entrega em hjose5860@gmail.com sem expor o e-mail)
+# Formulário de orçamento da home → FormSubmit (código que entrega no e-mail do Johen sem expor o endereço)
 FORMSUBMIT = "da882839a1c43226b913ede674340781"
 # Assinatura do Site Cinematográfico (Labrego IA): código do projeto da página inicial cinematográfica
 LBG = "LBG-SC-20261030-2F906668B2"
@@ -115,7 +116,7 @@ def pagina(caminho, titulo, desc, corpo, atual="", extra_head="", head="", class
 <meta name="theme-color" content="#ffffff">
 <meta name="generator" content="Site Cinematográfico · Labrego IA">
 <meta name="author" content="Labrego IA · labregoia.com.br">
-<script>/* recarregou ou entrou direto (sem vir de outra página do site)? vai para a página inicial */(function(){{try{{var h=new URL(document.documentElement.dataset.root||"./",location.href).pathname;if(location.pathname===h||location.pathname===h+"index.html"||/[/](editor|pedido|privacidade)[/]/.test(location.pathname))return;var n=performance.getEntriesByType("navigation")[0],t=n?n.type:"",r=document.referrer,doSite=false;try{{var u=new URL(r);doSite=u.origin===location.origin&&u.pathname.indexOf(h)===0}}catch(e){{}}if(t==="reload"||(t==="navigate"&&!doSite))location.replace(h)}}catch(e){{}}}})()</script>
+<script>/* recarregou ou entrou direto (sem vir de outra página do site)? vai para a página inicial */(function(){{try{{var h=new URL(document.documentElement.dataset.root||"./",location.href).pathname;if(location.pathname===h||location.pathname===h+"index.html"||/[/](editor|pedido|privacidade|termos|trocas)[/]/.test(location.pathname))return;var n=performance.getEntriesByType("navigation")[0],t=n?n.type:"",r=document.referrer,doSite=false;try{{var u=new URL(r);doSite=u.origin===location.origin&&u.pathname.indexOf(h)===0}}catch(e){{}}if(t==="reload"||(t==="navigate"&&!doSite))location.replace(h)}}catch(e){{}}}})()</script>
 <link rel="icon" href="{R}img/marca/logo-icone.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Outfit:wght@500;600&display=swap">
@@ -170,7 +171,7 @@ def pagina(caminho, titulo, desc, corpo, atual="", extra_head="", head="", class
   <div class="rod-faixa"><div class="wrap">
     <div class="rod-pag" aria-label="Formas de pagamento"><span>{ICO['pix']}Pix</span><span>{ICO['cartao']}Débito</span><span>{ICO['cartao']}Crédito</span><span>{ICO['dinheiro']}Dinheiro</span></div>
     <a class="rod-insta" href="https://instagram.com/johen_artgrafica" target="_blank" rel="noopener">{ICO['insta']}@johen_artgrafica</a>
-    <p class="cnpj">Johen Arte Gráfica · CNPJ 65.480.613/0001-19 · <a href="{R}privacidade/">Política de Privacidade</a></p>
+    <p class="cnpj">Johen Arte Gráfica · CNPJ 65.480.613/0001-19 · R. Pedro Fernandes Aragão, 269, Jardim Selma, São Paulo - SP · <a href="{R}termos/">Termos de compra</a> · <a href="{R}trocas/">Trocas e devoluções</a> · <a href="{R}privacidade/">Política de Privacidade</a></p>
     <a class="credito-lbg" href="https://labregoia.com.br" target="_blank" rel="noopener">Site por Labrego IA</a>
   </div></div>
 </footer>
@@ -354,6 +355,7 @@ corpo = f'''<div class="wrap" style="max-width:720px">
     <div class="campo-f"><label for="f-nome">Seu nome</label><input id="f-nome" name="nome" autocomplete="name" required maxlength="80"></div>
     <div class="campo-f"><label for="f-wpp">Seu WhatsApp (com DDD)</label><input id="f-wpp" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(11) 90000-0000" required></div>
     <div class="campo-f"><label for="f-obs">Observação <span>(opcional)</span></label><textarea id="f-obs" name="obs" rows="2" maxlength="500" placeholder="Ex.: preciso para sexta, cor da camiseta, nome na caneca…"></textarea></div>
+    <div class="campo-f aceite"><label><input type="checkbox" name="aceite" value="{VERSAO_DOCS}"> <span>Li e concordo com os <a href="../termos/" target="_blank" rel="noopener">Termos de compra</a> e a <a href="../trocas/" target="_blank" rel="noopener">Política de trocas e devoluções</a>.</span></label></div>
     <div class="isca" aria-hidden="true"><label>Site <input name="site" tabindex="-1" autocomplete="off"></label></div>
     <p class="form-msg" id="f-msg" role="alert" aria-live="assertive"></p>
     <button class="btn btn-pri btn-bloco" id="f-enviar" type="submit">Finalizar pedido</button>
@@ -379,23 +381,114 @@ corpo = f'''<div class="wrap" style="max-width:720px">
 </div>'''
 pagina("pedido/index.html", "Meu pedido | Johen Arte Gráfica", "Revise e finalize seu pedido. Pague o sinal de 50% com Pix e envie o comprovante.", corpo)
 
-# Política de Privacidade (exigida pela Meta para o WhatsApp do hub) — pode ser aberta direto pelo link
-corpo = f"""<div class="wrap" style="max-width:760px">
-<section class="cabeca-cat"><div class="migalha"><a href="../">Início</a> › Política de Privacidade</div><h1>Política de Privacidade</h1><p>Atualizada em 9 de novembro de 2026.</p></section>
+# ---------- documentos (Termos de compra, Trocas e devoluções, Privacidade) ----------
+# Abrem direto pelo link (exceção no script de "entrou direto → início"). A Privacidade é exigida pela Meta.
+# Mudou alguma regra? Atualize o texto E a VERSAO_DOCS: a versão aceita fica registrada em cada pedido no hub.
+EMPRESA = "<b>Johen Arte Gráfica</b> (CNPJ 65.480.613/0001-19), R. Pedro Fernandes Aragão, 269, Jardim Selma, São Paulo - SP, CEP 04431-160"
+CONTATO = f'WhatsApp <a href="https://wa.me/{WPP}">(11) 98287-7142</a> · e-mail johenartegrafica@gmail.com · segunda a sábado, das 11h às 20h'
+ESTILO_LEGAL = "<style>.texto-legal{line-height:1.65;padding-bottom:48px}.texto-legal h2{font-size:1.15rem;margin:28px 0 8px}.texto-legal ul{padding-left:20px;margin:8px 0}.texto-legal li{margin:6px 0}.texto-legal a{text-decoration:underline}.texto-legal .resumo-legal{background:#fff;border:1px solid var(--linha);border-radius:12px;padding:14px 18px;margin:8px 0 4px}</style>\n"
+def documento(pasta, titulo, desc, corpo_doc):
+    corpo = f"""<div class="wrap" style="max-width:760px">
+<section class="cabeca-cat"><div class="migalha"><a href="../">Início</a> › {titulo}</div><h1>{titulo}</h1><p>Atualizada em {VERSAO_DOCS}.</p></section>
 <div class="texto-legal">
-<p>Esta política explica como a <b>Johen Arte Gráfica</b> (CNPJ 65.480.613/0001-19, R. Pedro Fernandes Aragão, 269, Jardim Selma, São Paulo - SP) coleta, usa e protege os dados de quem visita este site, pede orçamento ou fala com a gente pelo WhatsApp, de acordo com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018).</p>
+{corpo_doc}
+<p style="margin-top:28px">Veja também: <a href="../termos/">Termos de compra</a> · <a href="../trocas/">Trocas e devoluções</a> · <a href="../privacidade/">Política de Privacidade</a></p>
+</div></div>"""
+    pagina(f"{pasta}/index.html", f"{titulo} | Johen Arte Gráfica", desc, corpo, head=ESTILO_LEGAL)
+
+documento("termos", "Termos de compra", "Como funcionam os pedidos, o pagamento, a aprovação da arte, os prazos e a entrega na Johen Arte Gráfica.", f"""
+<div class="resumo-legal"><b>Em poucas palavras:</b> você faz o pedido, a gente confere e te chama no WhatsApp; a produção começa depois da <b>arte aprovada</b> e do <b>sinal de {SINAL_PCT}%</b> pago; você retira na loja ou recebe pelos Correios.</div>
+<h2>1. Quem somos</h2>
+<p>Este site é da {EMPRESA}. Contato: {CONTATO}.</p>
+<h2>2. Como funciona o pedido</h2>
+<ul>
+<li>O pedido feito pelo site chega para a nossa equipe como um <b>orçamento</b>. A gente confere os valores, a arte e a entrega e te chama no WhatsApp para confirmar.</li>
+<li>Os preços do site valem no dia do pedido. Se houver um erro evidente de preço ou de informação, avisamos antes de produzir e você pode cancelar sem nenhum custo.</li>
+<li>O pedido só é confirmado depois do pagamento do sinal e da aprovação da arte.</li>
+</ul>
+<h2>3. Pagamento</h2>
+<ul>
+<li>Aceitamos Pix, cartão de débito e crédito e dinheiro (na loja).</li>
+<li>Para começar a produção, pedimos <b>{SINAL_PCT}% de sinal</b> sobre o valor dos produtos. Quando a entrega é pelos Correios, o <b>frete entra inteiro no sinal</b>, porque a etiqueta é paga antes da postagem.</li>
+<li>O restante é pago na retirada ou, nos envios pelos Correios, antes da postagem.</li>
+<li>Pix: confira sempre o nome do recebedor antes de pagar e envie o comprovante pelo site ou pelo WhatsApp.</li>
+<li><b>Cupons:</b> valem um por pedido, só sobre o valor dos produtos (não sobre o frete), dentro das regras e do prazo informados na promoção.</li>
+</ul>
+<h2>4. Arte e aprovação</h2>
+<ul>
+<li>Você pode mandar a sua arte pronta ou contratar a criação. Antes de produzir, enviamos a <b>prévia da arte</b> pelo WhatsApp.</li>
+<li>A produção só começa depois da sua <b>aprovação por escrito</b> (no WhatsApp ou no site). Confira com atenção textos, telefones, endereços, ortografia, tamanhos e cores: <b>erros que estavam na arte aprovada não são considerados defeito</b>.</li>
+<li>As cores podem variar um pouco entre a tela do celular ou do computador e o material impresso. Pequenas variações de cor, corte e posição fazem parte do processo de impressão.</li>
+<li>Você declara que tem o direito de usar as imagens, logos e marcas que nos envia. Não produzimos conteúdo ilegal, ofensivo ou que copie marca de terceiros sem autorização.</li>
+</ul>
+<h2>5. Prazos de produção</h2>
+<p>O prazo de produção aparece na página de cada produto e é contado em <b>dias úteis</b>, a partir da arte aprovada e do sinal pago. O prazo de entrega dos Correios é contado à parte, a partir da postagem.</p>
+<h2>6. Entrega</h2>
+<ul>
+<li><b>Retirada na loja:</b> sem custo, no endereço acima, no horário de atendimento. Avisamos pelo WhatsApp quando o pedido estiver pronto.</li>
+<li><b>Correios (PAC ou SEDEX):</b> o frete é calculado pelo CEP e pelo tamanho e peso estimados dos produtos, com etiqueta comprada pelo Melhor Envio. Se o pacote real ficar diferente do estimado, avisamos antes e você decide se continua.</li>
+<li>Pedidos maiores do que o limite dos Correios (tamanho ou peso) têm a entrega combinada pelo WhatsApp.</li>
+<li>Depois da postagem, enviamos o <b>código de rastreio</b> pelo WhatsApp.</li>
+<li>Confira o endereço e o CEP: se o pacote voltar por endereço incompleto ou errado, ou por ninguém receber depois das tentativas dos Correios, o novo envio tem um novo frete.</li>
+<li>Em caso de atraso grande, extravio ou pacote danificado no transporte, nós abrimos a reclamação com os Correios e resolvemos com você (veja a <a href="../trocas/">Política de trocas e devoluções</a>).</li>
+</ul>
+<h2>7. Desistência, trocas e devoluções</h2>
+<p>As regras estão na <a href="../trocas/">Política de trocas e devoluções</a>. Em resumo: você pode desistir em até 7 dias enquanto a produção não começou; produto com defeito ou com erro nosso é refeito sem custo.</p>
+<h2>8. Seus dados</h2>
+<p>Usamos os seus dados só para atender o seu pedido, como explicado na <a href="../privacidade/">Política de Privacidade</a>.</p>
+<h2>9. Contato e mudanças</h2>
+<p>Dúvidas: {CONTATO}. Se estes termos mudarem, a nova versão é publicada aqui com a data. Cada pedido segue a versão aceita no momento da compra.</p>
+""")
+
+documento("trocas", "Trocas, devoluções e desistência", "Prazo de desistência, troca por defeito e como pedir na Johen Arte Gráfica.", f"""
+<div class="resumo-legal"><b>Em poucas palavras:</b> desistiu? Em até 7 dias, enquanto a produção não começou, devolvemos tudo. Veio com defeito ou erro nosso? A gente refaz sem custo, inclusive o frete.</div>
+<h2>1. Desistência (direito de arrependimento)</h2>
+<ul>
+<li>Nas compras feitas pelo site ou pelo WhatsApp, você pode <b>desistir em até 7 dias corridos</b> depois do pedido <b>enquanto a arte não foi aprovada e a produção não começou</b>. Devolvemos <b>todo o valor pago</b>, inclusive o frete, pelo mesmo meio de pagamento (no Pix, para a conta de onde veio o pagamento).</li>
+<li>Nossos produtos são <b>personalizados e feitos sob encomenda</b> só para você (com a sua arte, nome, logo ou medida). Por isso, <b>depois que a arte é aprovada e a produção começa</b>, não é possível desistir por arrependimento, já que a peça não pode ser vendida para outra pessoa. A troca por defeito continua valendo normalmente (item 2).</li>
+<li>Antes de começar a produção, sempre pedimos a sua aprovação da arte. É nesse momento que você confirma que quer seguir com o pedido.</li>
+</ul>
+<h2>2. Defeito ou erro nosso</h2>
+<ul>
+<li>Se o produto tiver <b>defeito de fabricação</b> ou estiver <b>diferente da arte aprovada</b> por erro nosso, avise em até <b>30 dias</b> depois de receber (impressos, adesivos e itens de papel) ou em até <b>90 dias</b> (canecas, copos, camisetas e outros itens duráveis), como prevê o Código de Defesa do Consumidor.</li>
+<li>A gente <b>refaz o produto sem custo</b>. Se não for possível refazer, você escolhe entre a devolução do valor pago ou um desconto proporcional.</li>
+<li>Nos envios pelos Correios, o <b>frete da devolução e do reenvio é por nossa conta</b>.</li>
+</ul>
+<h2>3. O que não é defeito</h2>
+<ul>
+<li>Erros de texto, telefone, endereço, ortografia ou medida que estavam na <b>arte aprovada</b> por você.</li>
+<li>Pequenas variações de cor, corte e posição, normais no processo de impressão (veja os <a href="../termos/">Termos de compra</a>).</li>
+<li>Desgaste por uso, lavagem ou cuidado diferente das orientações do produto (por exemplo, caneca no micro-ondas ou na lava-louças quando não indicado).</li>
+</ul>
+<h2>4. Pacote danificado ou extraviado</h2>
+<p>Se o pacote chegar violado ou amassado, tire fotos da embalagem e do produto e avise em até <b>7 dias</b> depois de receber. Se o rastreio mostrar extravio ou o pacote não chegar, avise também. Nós abrimos a reclamação com os Correios e reenviamos ou devolvemos o valor.</p>
+<h2>5. Como pedir</h2>
+<ol style="padding-left:20px">
+<li>Mande uma mensagem no WhatsApp <a href="https://wa.me/{WPP}">(11) 98287-7142</a> com o seu nome, o que foi comprado e, se for defeito, fotos do produto.</li>
+<li>A gente responde no horário de atendimento (segunda a sábado, das 11h às 20h) e combina a troca, o reenvio ou a devolução.</li>
+<li>Se houver devolução de valor, ela é feita em até <b>7 dias úteis</b> depois de combinada.</li>
+</ol>
+<h2>6. Contato</h2>
+<p>{EMPRESA}. {CONTATO}.</p>
+""")
+
+documento("privacidade", "Política de Privacidade", "Como a Johen Arte Gráfica coleta, usa e protege os seus dados no site e no WhatsApp.", f"""
+<p>Esta política explica como a {EMPRESA} coleta, usa e protege os dados de quem visita este site, faz pedidos, pede orçamento ou fala com a gente pelo WhatsApp, de acordo com a Lei Geral de Proteção de Dados (Lei 13.709/2018).</p>
 <h2>1. Quais dados coletamos</h2>
 <ul>
-<li><b>Dados que você informa:</b> nome, número de WhatsApp, e-mail (quando informado), endereço (quando precisa de entrega ou instalação) e os detalhes do pedido, como quantidade, tamanho e prazo.</li>
-<li><b>Mensagens do WhatsApp:</b> o conteúdo das conversas, fotos, artes e arquivos que você nos envia pelos nossos números de WhatsApp, inclusive pelo número de atendimento automático.</li>
-<li><b>Artes e arquivos:</b> imagens, logos e textos enviados para produzir o seu pedido.</li>
-<li><b>Dados de pagamento:</b> registramos a forma de pagamento e o valor. Não guardamos número de cartão; pagamentos por cartão são processados pela maquininha ou pelo meio de pagamento escolhido.</li>
-<li><b>Navegação no site:</b> o seu pedido em andamento fica salvo apenas no seu próprio navegador. O site usa fontes do Google Fonts, que podem registrar dados técnicos de acesso, como o endereço IP.</li>
+<li><b>Dados que você informa:</b> nome, número de WhatsApp, e-mail (quando informado) e os detalhes do pedido, como produtos, quantidade, tamanho e prazo.</li>
+<li><b>Endereço de entrega:</b> CEP, rua, número, complemento, bairro e cidade, quando você escolhe receber pelos Correios. Usamos o CEP para completar o endereço e calcular o frete.</li>
+<li><b>Mensagens do WhatsApp:</b> o conteúdo das conversas, fotos, artes e arquivos que você nos envia pelos nossos números de WhatsApp, inclusive pelo número oficial de atendimento automático (+55 11 94173-7345).</li>
+<li><b>Artes e arquivos:</b> imagens, logos e textos enviados para produzir o seu pedido, inclusive os montados no editor do site.</li>
+<li><b>Pagamento:</b> registramos a forma de pagamento, o valor e o comprovante que você envia. Não guardamos número de cartão.</li>
+<li><b>Aceite dos documentos:</b> registramos a data e a versão dos Termos de compra e da Política de trocas aceitos no pedido.</li>
+<li><b>Navegação no site:</b> o seu pedido em andamento, o CEP e a escolha de entrega ficam salvos apenas no seu próprio navegador. O site não usa cookies de propaganda nem de rastreamento.</li>
 </ul>
 <h2>2. Para que usamos</h2>
 <ul>
-<li>Fazer orçamentos, produzir e entregar os seus pedidos.</li>
-<li>Avisar sobre o andamento do pedido (por exemplo: em produção, pronto para retirar), prazos e pagamentos pendentes.</li>
+<li>Fazer orçamentos, produzir e entregar os seus pedidos, inclusive calcular o frete e gerar a etiqueta dos Correios.</li>
+<li>Avisar sobre o andamento do pedido (por exemplo: arte para aprovar, pronto, postado com código de rastreio), prazos e pagamentos pendentes.</li>
+<li>Depois da entrega, mandar uma mensagem perguntando se ficou tudo certo e convidando para avaliar a loja no Google.</li>
 <li>Responder dúvidas e prestar atendimento.</li>
 <li>Cumprir obrigações legais e fiscais.</li>
 </ul>
@@ -405,24 +498,24 @@ corpo = f"""<div class="wrap" style="max-width:760px">
 <ul>
 <li><b>WhatsApp / Meta Platforms</b>, para envio e recebimento de mensagens;</li>
 <li><b>Supabase</b>, onde fica o nosso sistema de pedidos e clientes;</li>
+<li><b>Melhor Envio</b> e <b>Correios</b>, para calcular o frete, gerar a etiqueta e entregar (recebem o nome, o endereço e as medidas do pacote);</li>
+<li><b>ViaCEP</b>, para completar o endereço a partir do CEP, e <b>Cloudflare</b>, que roda o cálculo do frete sem expor as nossas chaves;</li>
 <li><b>Google</b> (Formulários, Drive e Fonts) e <b>FormSubmit</b>, para receber orçamentos e arquivos pelo site;</li>
 <li>Autoridades públicas, quando a lei exigir.</li>
 </ul>
 <h2>4. Por quanto tempo guardamos</h2>
-<p>Guardamos os dados enquanto você for cliente e pelo tempo exigido pela legislação fiscal. Artes e arquivos podem ser mantidos para facilitar novos pedidos iguais; se preferir, pedimos para apagar.</p>
+<p>Guardamos os dados enquanto você for cliente e pelo tempo exigido pela legislação fiscal e de defesa do consumidor. Artes e arquivos podem ser mantidos para facilitar novos pedidos iguais; se preferir, pedimos para apagar.</p>
 <h2>5. Seus direitos</h2>
-<p>Você pode, a qualquer momento, pedir para <b>ver, corrigir ou apagar</b> os seus dados, saber com quem foram compartilhados ou parar de receber mensagens. Para isso, fale com a gente pelo WhatsApp <a href="{wpp('Olá! Quero falar sobre os meus dados (privacidade).')}">(11) 98287-7142</a> ou na loja. Respondemos em até 15 dias.</p>
+<p>Você pode, a qualquer momento, pedir para <b>ver, corrigir ou apagar</b> os seus dados, saber com quem foram compartilhados ou parar de receber mensagens. Para isso, fale com a gente pelo WhatsApp <a href="https://wa.me/{WPP}">(11) 98287-7142</a>.</p>
 <h2>6. Como pedir a exclusão dos dados</h2>
-<p>Mande a mensagem “Quero apagar meus dados” para o WhatsApp (11) 98287-7142 ou para o número de onde você recebeu nossas mensagens. Apagamos o seu cadastro, as conversas e os arquivos do nosso sistema, mantendo apenas o que a lei obriga a guardar (como registros fiscais).</p>
+<p>Mande a mensagem “Quero apagar meus dados” para o WhatsApp (11) 98287-7142 ou para o número de onde você recebeu nossas mensagens. Apagamos o seu cadastro, as conversas e os arquivos do nosso sistema, mantendo apenas o que a lei obriga a guardar (como registros fiscais de vendas).</p>
 <h2>7. Segurança</h2>
-<p>Usamos acesso com senha, conexões criptografadas e serviços com controle de acesso para proteger os seus dados. Só o responsável pela loja acessa o sistema de pedidos.</p>
+<p>Usamos acesso com senha, conexões criptografadas (HTTPS) e serviços com controle de acesso para proteger os seus dados. As chaves dos serviços ficam guardadas fora do site. Só o responsável pela loja acessa o sistema de pedidos.</p>
 <h2>8. Mudanças nesta política</h2>
 <p>Se esta política mudar, a nova versão será publicada nesta página com a data de atualização.</p>
 <h2>9. Contato</h2>
-<p>Johen Arte Gráfica · responsável: Johen · WhatsApp (11) 98287-7142 · R. Pedro Fernandes Aragão, 269, Jardim Selma, São Paulo - SP · segunda a sábado, das 11h às 20h.</p>
-</div></div>"""
-pagina("privacidade/index.html", "Política de Privacidade | Johen Arte Gráfica", "Como a Johen Arte Gráfica coleta, usa e protege os seus dados no site e no WhatsApp.", corpo,
-       head="<style>.texto-legal{line-height:1.65;padding-bottom:48px}.texto-legal h2{font-size:1.15rem;margin:28px 0 8px}.texto-legal ul{padding-left:20px;margin:8px 0}.texto-legal li{margin:6px 0}.texto-legal a{text-decoration:underline}</style>\n")
+<p>Responsável: Johen · {CONTATO} · R. Pedro Fernandes Aragão, 269, Jardim Selma, São Paulo - SP.</p>
+""")
 
 
 # ---------- editor de caneca ----------

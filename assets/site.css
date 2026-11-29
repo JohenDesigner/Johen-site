@@ -515,3 +515,8 @@ body:has(.editor) .wpp-flut,body:has(.editor) .insta-flut{display:none}
 .fretes:empty{display:none}
 #total-frete{display:block;font-size:13px;color:var(--tinta-3)}
 #total-frete:empty{display:none}
+/* aceite dos Termos no fim do pedido */
+.campo-f.aceite label{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px;line-height:1.45;cursor:pointer}
+.campo-f.aceite input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--laranja)}
+.campo-f.aceite a{text-decoration:underline}
+.campo-f.aceite.erro label{color:var(--laranja-esc)}
