@@ -371,7 +371,9 @@ const lerUltimo = () => { try { const u = JSON.parse(localStorage.getItem(ULTIMO
 const fmtTel = d => d.length === 11 ? `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}` : d.length === 10 ? `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}` : d;
 
 // sinal (50%) que o cliente paga no Pix pra começar a produção; sem bloco Pix, vale o total
-const sinalDe = (total, bp) => bp ? Math.round(total * (+bp.dataset.sinal || 100)) / 100 : total;
+// o frete dos Correios entra inteiro no sinal: a gráfica paga a etiqueta antes de postar
+const sinalDe = (total, bp, frete = 0) => bp ? Math.round((total - frete) * (+bp.dataset.sinal || 100) + frete * 100) / 100 : total;
+const nomeSinal = (bp, frete) => frete ? `sinal (${bp.dataset.sinal}% dos produtos + frete)` : `sinal de ${bp.dataset.sinal}%`;
 
 function iniciarPedido() {
   const lista = $("#itens"); if (!lista) return;
@@ -413,13 +415,13 @@ function iniciarPedido() {
     const totF = Math.round((tot - desc + (fr ? fr.preco : 0)) * 100) / 100;
     $("#pedido-total").textContent = brl(totF);
     $("#total-frete").textContent = fr ? `com ${fr.nome} (${brl(fr.preco)})` : ent.dados().modo === "correios" ? "+ frete dos Correios, combinado no WhatsApp" : "";
-    estadoPedido = { itens, total: totF, cupom: desc ? $("#cupom").dataset.codigo : "" };
+    estadoPedido = { itens, total: totF, frete: fr ? fr.preco : 0, cupom: desc ? $("#cupom").dataset.codigo : "" };
     // itens montados no editor com a arte já enviada pro Drive levam o código da pasta; o resto o cliente manda na conversa
     const faltaArte = itens.some(x => !x.cod);
     const bp = $("#bloco-pix");
-    const sinal = sinalDe(totF, bp);
+    const sinal = sinalDe(totF, bp, fr ? fr.preco : 0);
     const msg = "Olá! Quero fazer este pedido pelo site:\n\n" + itens.map((x, n) => `${n + 1}. ${nomeItem(x)}\n   ${linhaItem(x)} — ${brl(x.total)}${x.cod ? `\n   Arte enviada pelo site: ${x.cod}` : ""}`).join("\n")
-      + `${cupomTxt}${fr ? `\nFrete ${fr.nome}: ${brl(fr.preco)}` : ""}\n\nTotal: ${brl(totF)}${bp ? `\nSinal (${bp.dataset.sinal}%): ${brl(sinal)}\n\nVou pagar o sinal no Pix (recebedor ${bp.dataset.recebedor}) e mando o comprovante aqui.` : ""}\n\n${ent.texto()}\n\n${faltaArte ? (itens.some(x => x.cod) ? "Vou mandar as outras artes aqui na conversa." : "Vou mandar as artes aqui na conversa.") : "As artes já foram enviadas pelo site."}`;
+      + `${cupomTxt}${fr ? `\nFrete ${fr.nome}: ${brl(fr.preco)}` : ""}\n\nTotal: ${brl(totF)}${bp ? `\n${fr ? `Sinal (${bp.dataset.sinal}% dos produtos + frete)` : `Sinal (${bp.dataset.sinal}%)`}: ${brl(sinal)}\n\nVou pagar o sinal no Pix (recebedor ${bp.dataset.recebedor}) e mando o comprovante aqui.` : ""}\n\n${ent.texto()}\n\n${faltaArte ? (itens.some(x => x.cod) ? "Vou mandar as outras artes aqui na conversa." : "Vou mandar as artes aqui na conversa.") : "As artes já foram enviadas pelo site."}`;
     $("#enviar-pedido").href = wppLink(msg);
     if (bp) { const v = sinal; $("#pix-codigo").textContent = pixCopiaECola(bp.dataset.chave, bp.dataset.nome, bp.dataset.cidade, v); $("#pix-valor").textContent = brl(v); }
   }
@@ -455,7 +457,7 @@ function iniciarPedido() {
       const d = await r.json().catch(() => ({}));
       if (!r.ok || !d.ok) throw new Error(d.mensagem || "Não conseguimos registrar agora.");
       const resumo = estadoPedido.itens.map(x => `• ${nomeItem(x)} — ${linhaItem(x)}`).join("\n") + "\n\n" + ent.texto();
-      const ult = { numero: d.numero, total: (d.total_centavos ?? Math.round(estadoPedido.total * 100)) / 100, whatsapp: tel, nome, resumo, comArte: estadoPedido.itens.every(x => x.cod), quando: Date.now() };
+      const ult = { numero: d.numero, total: (d.total_centavos ?? Math.round(estadoPedido.total * 100)) / 100, whatsapp: tel, nome, resumo, frete: estadoPedido.frete || 0, comArte: estadoPedido.itens.every(x => x.cod), quando: Date.now() };
       try { localStorage.setItem(ULTIMO, JSON.stringify(ult)); localStorage.setItem("johen-cliente", JSON.stringify({ nome, whatsapp: form.whatsapp.value })); localStorage.removeItem("johen-cupom"); } catch (err) {}
       Pedido.salvar([]);
       form.obs.value = "";
@@ -471,10 +473,10 @@ function iniciarPedido() {
     $("#pedido-cheio").hidden = true; $("#pedido-vazio").hidden = true; $("#pedido-feito").hidden = false;
     $("#feito-num").textContent = u.numero; $("#feito-total").textContent = brl(u.total); $("#feito-wpp").textContent = fmtTel(u.whatsapp);
     const bp = $("#bloco-pix");
-    const sinal = sinalDe(u.total, bp);
-    if (bp) { $("#feito-pix-codigo").textContent = pixCopiaECola(bp.dataset.chave, bp.dataset.nome, bp.dataset.cidade, sinal); $("#feito-sinal").textContent = brl(sinal); }
+    const sinal = sinalDe(u.total, bp, u.frete || 0);
+    if (bp) { $("#feito-pix-codigo").textContent = pixCopiaECola(bp.dataset.chave, bp.dataset.nome, bp.dataset.cidade, sinal); $("#feito-sinal").textContent = brl(sinal); $("#feito-sinal-nome").textContent = "Pague o " + nomeSinal(bp, u.frete); }
     else $("#feito-pix").hidden = true;
-    $("#feito-wpp-link").href = wppLink(`Olá! Fiz o pedido nº ${u.numero} pelo site (${brl(u.total)}).\n\n${u.resumo || ""}\n\n${bp ? `Vou mandar aqui o comprovante do sinal de ${bp.dataset.sinal}% (${brl(sinal)}), pago no Pix para ${bp.dataset.recebedor}.\n\n` : ""}${u.comArte ? "As artes já foram enviadas pelo site." : "Vou mandar a arte aqui."}`);
+    $("#feito-wpp-link").href = wppLink(`Olá! Fiz o pedido nº ${u.numero} pelo site (${brl(u.total)}).\n\n${u.resumo || ""}\n\n${bp ? `Vou mandar aqui o comprovante do ${nomeSinal(bp, u.frete)} (${brl(sinal)}), pago no Pix para ${bp.dataset.recebedor}.\n\n` : ""}${u.comArte ? "As artes já foram enviadas pelo site." : "Vou mandar a arte aqui."}`);
     $("#feito-wpp-link").innerHTML = $("#feito-wpp-link").innerHTML.replace(/Mandar a arte no WhatsApp|Falar no WhatsApp/, u.comArte ? "Falar no WhatsApp" : "Mandar a arte no WhatsApp");
   }
   $("#feito-copiar")?.addEventListener("click", async () => {

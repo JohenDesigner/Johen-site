@@ -311,7 +311,7 @@ if PIX:
     # Pix copia e cola já com o valor do pedido (montado pelo site.js), como nos apps de delivery
     PAGAMENTO = (f'<div class="pix" id="bloco-pix" style="margin-top:18px" data-chave="{E(PIX_COPIA)}" data-nome="{PIX_NOME}" data-cidade="{PIX_CIDADE}" data-recebedor="{E(PIX_RECEBEDOR)}" data-sinal="{SINAL_PCT}">'
         f'<b>Pague o sinal de {SINAL_PCT}% com Pix</b>'
-        f'<p class="pag-txt">Pra começar a produção, a gente pede {SINAL_PCT}% de sinal: <b id="pix-valor"></b>. O restante você paga na retirada (ou antes do envio, se for pelos Correios). Copie o código, abra o app do seu banco em <b>Pix › Copia e cola</b> e cole. O valor do sinal já vem preenchido.</p>'
+        f'<p class="pag-txt">Pra começar a produção, a gente pede {SINAL_PCT}% de sinal: <b id="pix-valor"></b>. O restante você paga na retirada. Se for pelos Correios, o frete entra inteiro no sinal e o restante é pago antes do envio. Copie o código, abra o app do seu banco em <b>Pix › Copia e cola</b> e cole. O valor do sinal já vem preenchido.</p>'
         f'<p class="pag-txt"><b>Confira o recebedor:</b> no app do banco tem que aparecer <b>{E(PIX_RECEBEDOR)}</b>. Depois mande o comprovante do sinal no WhatsApp.</p>'
         '<code id="pix-codigo"></code>'
         '<button class="btn btn-turq" id="copiar-pix" type="button">Copiar código Pix</button>'
@@ -362,7 +362,7 @@ corpo = f'''<div class="wrap" style="max-width:720px">
 </div>
 <div id="pedido-feito" class="feito" hidden>
   <div class="feito-topo"><span class="feito-ico" aria-hidden="true">✓</span><div><h2>Pedido nº <span id="feito-num"></span> recebido!</h2><p class="pag-txt">Total de <b id="feito-total"></b>. A gente confere tudo e te chama no WhatsApp <b id="feito-wpp"></b>.</p></div></div>
-  <div class="pix" id="feito-pix"><b>Pague o sinal de {SINAL_PCT}% com Pix: <span id="feito-sinal"></span></b>
+  <div class="pix" id="feito-pix"><b><span id="feito-sinal-nome">Pague o sinal de {SINAL_PCT}%</span> com Pix: <span id="feito-sinal"></span></b>
     <p class="pag-txt">Copie o código e cole no app do seu banco em <b>Pix › Copia e cola</b>. O valor do sinal já vem preenchido. O restante você paga na retirada (ou antes do envio, se for pelos Correios).</p>
     <p class="pag-txt"><b>Confira o recebedor:</b> no app do banco tem que aparecer <b>{E(PIX_RECEBEDOR)}</b>. Chave Pix (e-mail): {E(PIX)}.</p>
     <code id="feito-pix-codigo"></code>
