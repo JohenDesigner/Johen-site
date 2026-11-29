@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Johen Arte Gráfica</title>
+<script>
+// Até 29/11/2026 o site novo ficava em /Johen-site/novo/. Links antigos (Google, Instagram, WhatsApp)
+// caem aqui e são levados pro mesmo lugar no endereço novo. Qualquer outro endereço errado vai pro início.
+(function () {
+  var l = location, base = '/Johen-site/';
+  var resto = l.pathname.indexOf(base + 'novo/') === 0 ? l.pathname.slice((base + 'novo/').length)
+            : l.pathname === base + 'novo' ? '' : null;
+  l.replace(base + (resto === null ? '' : resto) + (resto === null ? '' : l.search + l.hash));
+})();
+</script>
+<style>body{font-family:system-ui,sans-serif;background:#F2F0EC;color:#2A2622;display:grid;place-items:center;min-height:100vh;margin:0;text-align:center}a{color:#E8650A}</style>
+</head>
+<body>
+<p>Abrindo o site da Johen Arte Gráfica…<br><a href="/Johen-site/">Clique aqui se não abrir sozinho</a></p>
+</body>
+</html>
