@@ -488,3 +488,30 @@ body:has(.editor) .wpp-flut,body:has(.editor) .insta-flut{display:none}
 .feito-ico{flex:none;width:44px;height:44px;border-radius:50%;background:#1e9e55;color:#fff;display:grid;place-items:center;font-size:22px;font-weight:700}
 .feito-topo p{margin:6px 0 0}
 .arquivo-btn{cursor:pointer;text-align:center}
+/* entrega: retirada na loja ou Correios (página do pedido) */
+.entrega{border:0;border-top:1px solid var(--linha);margin:18px 0 0;padding:18px 0 0;display:flex;flex-direction:column;gap:10px;min-width:0}
+.entrega legend{font-weight:600;font-size:15px;padding:0;margin-bottom:10px;float:left;width:100%}
+.opcao{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--linha);border-radius:12px;padding:14px;cursor:pointer}
+.opcao:has(input:checked){border-color:var(--turquesa-esc);box-shadow:inset 0 0 0 1px var(--turquesa-esc)}
+.opcao input{width:20px;height:20px;flex:none;accent-color:var(--laranja);margin:0}
+.opcao span{flex:1;min-width:0}
+.opcao b{font-weight:600;display:block}
+.opcao small{display:block;color:var(--tinta-3);font-size:13px;line-height:1.4}
+.opcao strong{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cep-bloco{display:flex;flex-direction:column;gap:8px;padding-top:4px}
+.cep-bloco[hidden],#cep-endereco[hidden]{display:none}
+.cep-bloco label{font-weight:600;font-size:15px}
+.cep-bloco input{height:48px;border:1px solid #d3d6d6;border-radius:10px;padding:0 14px;background:var(--branco);font-size:16px;width:100%;min-width:0}
+.cep-bloco input:focus{border-color:var(--turquesa);outline:none}
+.cep-linha{display:flex;gap:10px}
+.cep-linha input{max-width:200px;font-variant-numeric:tabular-nums}
+.cep-nao-sei{font-size:13px;color:var(--tinta-2);width:max-content}
+.cep-msg{font-size:13px;color:var(--tinta-2);margin:0}
+.cep-msg:empty{display:none}
+.cep-msg.erro{color:var(--laranja-esc)}
+.cep-rua{margin:0 0 6px;font-size:15px}
+#cep-endereco{display:flex;flex-direction:column;gap:8px}
+.fretes{display:flex;flex-direction:column;gap:10px}
+.fretes:empty{display:none}
+#total-frete{display:block;font-size:13px;color:var(--tinta-3)}
+#total-frete:empty{display:none}

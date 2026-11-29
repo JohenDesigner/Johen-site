@@ -259,6 +259,92 @@ function pixCopiaECola(chave, nome, cidade, valor) {
   return p + crc.toString(16).toUpperCase().padStart(4, "0");
 }
 
+/* ---------- entrega: retirada na loja ou Correios (CEP → endereço pelo ViaCEP, PAC/SEDEX pelo frete-worker) ---------- */
+// Sem FRETE_API (data-api vazio), o cliente informa CEP e endereço e o frete é combinado no WhatsApp.
+function iniciarEntrega(mudou) {
+  const box = $("#entrega");
+  const nada = { frete: () => null, texto: () => "Entrega: retirada na loja.", dados: () => ({ modo: "retirada" }), erro: () => null };
+  if (!box) return nada;
+  const api = box.dataset.api, cepIn = $("#cep"), msgEl = $("#cep-msg"), fretesEl = $("#fretes"), numIn = $("#cep-num");
+  let opcoes = [], escolhido = -1, end = null, cepFeito = "", buscando = false;
+  const salvo = (() => { try { return JSON.parse(localStorage.getItem("johen-entrega") || "{}"); } catch (e) { return {}; } })();
+  const modo = () => $("input[name=entrega]:checked", box).value;
+  const guardar = () => { try { localStorage.setItem("johen-entrega", JSON.stringify({ modo: modo(), cep: cepIn.value, num: numIn.value })); } catch (e) {} };
+  const fmtCep = v => { const d = v.replace(/\D/g, "").slice(0, 8); return d.length > 5 ? d.slice(0, 5) + "-" + d.slice(5) : d; };
+  const prazoTxt = d => d ? `${d} ${d > 1 ? "dias úteis" : "dia útil"}` : "";
+  const rua = () => end ? [end.logradouro, end.bairro, `${end.localidade}/${end.uf}`].filter(Boolean).join(", ") : "";
+  function aviso(t, erro) { msgEl.textContent = t; msgEl.classList.toggle("erro", !!erro); }
+  // ao corrigir CEP/número, some o aviso de erro do "Finalizar pedido"
+  const limparErro = () => { const m = $("#f-msg"); if (m?.classList.contains("erro")) { m.textContent = ""; m.className = "form-msg"; } };
+  box.addEventListener("input", limparErro); box.addEventListener("change", limparErro);
+  function mostrarFretes() {
+    fretesEl.innerHTML = opcoes.map((o, i) => `<label class="opcao"><input type="radio" name="frete" value="${i}"${i === escolhido ? " checked" : ""}><span><b>${o.nome}</b><small>${prazoTxt(o.prazo)}</small></span><strong>${brl(o.preco)}</strong></label>`).join("");
+  }
+  async function calcular() {
+    const cep = cepIn.value.replace(/\D/g, "");
+    if (cep.length !== 8) { aviso("Digite os 8 números do CEP.", true); cepIn.focus(); return; }
+    if (cep === cepFeito) return;
+    cepFeito = cep; opcoes = []; escolhido = -1; end = null; fretesEl.innerHTML = ""; $("#cep-endereco").hidden = true;
+    buscando = true; aviso("Procurando o CEP…"); mudou();
+    try {
+      const r = await (await fetch(`https://viacep.com.br/ws/${cep}/json/`)).json();
+      if (r.erro) { cepFeito = ""; buscando = false; aviso("Não achamos esse CEP. Confira os números.", true); mudou(); return; }
+      end = r;
+      $("#cep-rua").textContent = rua();
+    } catch (e) { end = null; }  // ViaCEP fora do ar: o cliente escreve o endereço no campo de número/complemento
+    $("#cep-endereco").hidden = false;
+    $("label[for=cep-num]").textContent = end ? "Número e complemento" : "Endereço completo (rua, número e bairro)";
+    if (!api) { buscando = false; aviso("O valor do frete a gente passa no WhatsApp, depois do pedido."); mudou(); return; }
+    aviso("Calculando o frete…");
+    try {
+      const r = await fetch(`${api.replace(/\/$/, "")}/?cep=${cep}`), d = await r.json();
+      if (!r.ok || !d.opcoes) throw new Error(d.erro || "");
+      opcoes = d.opcoes; escolhido = 0; mostrarFretes();
+      aviso(opcoes.length > 1 ? "Escolha como quer receber:" : "");
+    } catch (e) { aviso(e.message ? `${e.message} A gente combina o frete no WhatsApp.` : "Não deu pra calcular o frete agora. A gente passa o valor no WhatsApp.", true); }
+    buscando = false; mudou();
+  }
+  function trocarModo() { $("#cep-bloco").hidden = modo() !== "correios"; guardar(); mudou(); }
+  box.addEventListener("change", e => {
+    if (e.target.name === "entrega") { trocarModo(); if (modo() === "correios" && !cepIn.value) cepIn.focus(); }
+    if (e.target.name === "frete") { escolhido = +e.target.value; mudou(); }
+  });
+  cepIn.addEventListener("input", () => { cepIn.value = fmtCep(cepIn.value); guardar(); if (cepIn.value.length === 9) calcular(); });
+  cepIn.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); calcular(); } });
+  $("#calcular-frete").addEventListener("click", calcular);
+  numIn.addEventListener("input", () => { guardar(); mudou(); });
+  if (salvo.modo === "correios") { $("input[value=correios]", box).checked = true; cepIn.value = fmtCep(salvo.cep || ""); numIn.value = salvo.num || ""; }
+  const correios = () => modo() === "correios";
+  const pub = {
+    frete: () => correios() && opcoes[escolhido] ? opcoes[escolhido] : null,
+    texto() {
+      if (!correios()) return nada.texto();
+      const o = opcoes[escolhido], cep = fmtCep(cepIn.value);
+      const linha = [end?.logradouro, numIn.value.trim(), end?.bairro, end ? `${end.localidade}/${end.uf}` : ""].filter(Boolean).join(", ");
+      return `Entrega pelos Correios${o ? ` (${o.nome}, ${prazoTxt(o.prazo)} depois de postado)` : ", frete a combinar"}.\nCEP ${cep || "a informar"}${linha ? `\n${linha}` : ""}`;
+    },
+    // o que vai pro hub junto com o pedido
+    dados() {
+      if (!correios()) return { modo: "retirada" };
+      const o = opcoes[escolhido];
+      return { modo: "correios", cep: cepIn.value.replace(/\D/g, ""), endereco: end?.logradouro || "", numero: numIn.value.trim(),
+        bairro: end ? [end.bairro, `${end.localidade}/${end.uf}`].filter(Boolean).join(", ") : "",
+        frete: o ? { nome: o.nome, preco: o.preco, prazo: o.prazo || 0 } : null };
+    },
+    // antes de finalizar: Correios precisa de CEP achado e número/endereço
+    erro() {
+      if (!correios()) return null;
+      if (buscando) return { txt: "Espere terminar de buscar o CEP.", campo: cepIn };
+      if (cepIn.value.replace(/\D/g, "").length !== 8 || cepFeito !== cepIn.value.replace(/\D/g, "")) return { txt: "Digite o CEP para a entrega pelos Correios e toque em Calcular.", campo: cepIn };
+      if (!numIn.value.trim()) return { txt: end ? "Escreva o número da casa (e o complemento, se tiver)." : "Escreva o endereço completo da entrega.", campo: numIn };
+      return null;
+    }
+  };
+  // o primeiro desenho do pedido acontece depois que iniciarPedido recebe este objeto
+  setTimeout(() => { trocarModo(); if (correios() && cepIn.value.length === 9) calcular(); });
+  return pub;
+}
+
 /* ---------- página do pedido ---------- */
 // Pedido finalizado vai direto para o hub da gráfica (Supabase) e o cliente pode enviar o comprovante.
 const HUB = "https://arbebltdznrmgnqchctw.supabase.co/functions/v1";
@@ -272,6 +358,7 @@ const sinalDe = (total, bp) => bp ? Math.round(total * (+bp.dataset.sinal || 100
 
 function iniciarPedido() {
   const lista = $("#itens"); if (!lista) return;
+  const ent = iniciarEntrega(() => render());
   function render() {
     const itens = Pedido.ler();
     const feito = lerUltimo();
@@ -303,15 +390,18 @@ function iniciarPedido() {
       else { st.textContent = ""; st.className = "cupom-status"; }
       linha.hidden = !desc; $("#cupom-valor").textContent = "− " + brl(desc);
     }
-    const totF = Math.round((tot - desc) * 100) / 100;
+    // cupom vale só sobre os produtos; o frete (quando calculado no site) entra depois
+    const fr = ent.frete();
+    const totF = Math.round((tot - desc + (fr ? fr.preco : 0)) * 100) / 100;
     $("#pedido-total").textContent = brl(totF);
+    $("#total-frete").textContent = fr ? `com ${fr.nome} (${brl(fr.preco)})` : ent.dados().modo === "correios" ? "+ frete dos Correios, combinado no WhatsApp" : "";
     estadoPedido = { itens, total: totF, cupom: desc ? $("#cupom").dataset.codigo : "" };
     // itens montados no editor com a arte já enviada pro Drive levam o código da pasta; o resto o cliente manda na conversa
     const faltaArte = itens.some(x => !x.cod);
     const bp = $("#bloco-pix");
     const sinal = sinalDe(totF, bp);
     const msg = "Olá! Quero fazer este pedido pelo site:\n\n" + itens.map((x, n) => `${n + 1}. ${nomeItem(x)}\n   ${linhaItem(x)} — ${brl(x.total)}${x.cod ? `\n   Arte enviada pelo site: ${x.cod}` : ""}`).join("\n")
-      + `${cupomTxt}\n\nTotal: ${brl(totF)}${bp ? `\nSinal (${bp.dataset.sinal}%): ${brl(sinal)}\n\nVou pagar o sinal no Pix (recebedor ${bp.dataset.recebedor}) e mando o comprovante aqui.` : ""}\n\n${faltaArte ? (itens.some(x => x.cod) ? "Vou mandar as outras artes aqui na conversa." : "Vou mandar as artes aqui na conversa.") : "As artes já foram enviadas pelo site."}`;
+      + `${cupomTxt}${fr ? `\nFrete ${fr.nome}: ${brl(fr.preco)}` : ""}\n\nTotal: ${brl(totF)}${bp ? `\nSinal (${bp.dataset.sinal}%): ${brl(sinal)}\n\nVou pagar o sinal no Pix (recebedor ${bp.dataset.recebedor}) e mando o comprovante aqui.` : ""}\n\n${ent.texto()}\n\n${faltaArte ? (itens.some(x => x.cod) ? "Vou mandar as outras artes aqui na conversa." : "Vou mandar as artes aqui na conversa.") : "As artes já foram enviadas pelo site."}`;
     $("#enviar-pedido").href = wppLink(msg);
     if (bp) { const v = sinal; $("#pix-codigo").textContent = pixCopiaECola(bp.dataset.chave, bp.dataset.nome, bp.dataset.cidade, v); $("#pix-valor").textContent = brl(v); }
   }
@@ -337,14 +427,16 @@ function iniciarPedido() {
     if (nome.length < 2) return erroF("Escreva seu nome.", form.nome);
     if (tel.length < 10 || tel.length > 11) return erroF("Confira o WhatsApp: DDD + número, ex.: (11) 90000-0000.", form.whatsapp);
     if (!estadoPedido.itens.length) return erroF("Seu pedido está vazio.");
+    const eErro = ent.erro();
+    if (eErro) { eErro.campo.scrollIntoView({ block: "center" }); msgF.textContent = eErro.txt; msgF.className = "form-msg erro"; eErro.campo.focus({ preventScroll: true }); return; }
     const btn = $("#f-enviar"); btn.disabled = true; btn.textContent = "Enviando…"; msgF.textContent = ""; msgF.className = "form-msg";
     try {
       const r = await fetch(HUB + "/site-pedido", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nome, whatsapp: tel, obs: form.obs.value.trim(), site: form.site.value, cupom: estadoPedido.cupom,
+        body: JSON.stringify({ nome, whatsapp: tel, obs: form.obs.value.trim(), site: form.site.value, cupom: estadoPedido.cupom, entrega: ent.dados(),
           itens: estadoPedido.itens.map(x => ({ c: x.c, id: x.id, nome: x.nome, desc: linhaItem(x), qtd: x.qtd || 1, total: x.total, cod: x.cod || "" })) }) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok || !d.ok) throw new Error(d.mensagem || "Não conseguimos registrar agora.");
-      const resumo = estadoPedido.itens.map(x => `• ${nomeItem(x)} — ${linhaItem(x)}`).join("\n");
+      const resumo = estadoPedido.itens.map(x => `• ${nomeItem(x)} — ${linhaItem(x)}`).join("\n") + "\n\n" + ent.texto();
       const ult = { numero: d.numero, total: (d.total_centavos ?? Math.round(estadoPedido.total * 100)) / 100, whatsapp: tel, nome, resumo, comArte: estadoPedido.itens.every(x => x.cod), quando: Date.now() };
       try { localStorage.setItem(ULTIMO, JSON.stringify(ult)); localStorage.setItem("johen-cliente", JSON.stringify({ nome, whatsapp: form.whatsapp.value })); localStorage.removeItem("johen-cupom"); } catch (err) {}
       Pedido.salvar([]);

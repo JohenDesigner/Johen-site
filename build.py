@@ -46,6 +46,8 @@ MERCADO_PAGO = "" # link de pagamento do Mercado Pago
 # Arquivos do editor ("Personalize sem sair do site") → pasta "Pedidos do site" no Google Drive do Johen.
 # É o endereço do App da Web do Apps Script (drive/Code.gs, termina em /exec). Vazio = não envia (o cliente manda no WhatsApp).
 ARQUIVOS_DRIVE = ""
+# Frete PAC/SEDEX: endereço da função do Cloudflare (veja frete-worker/LEIA-ME.md). Vazio = o frete é combinado no WhatsApp.
+FRETE_API = ""
 # Avaliações reais do Google (copie do perfil da loja). Vazio = a home só mostra o convite pra avaliar.
 AVALIACOES = [   # copiadas do Google em 2026-10-30 (nota 5,0 · 118 avaliações)
   ("Andressa Correia", "Recomendo muito a Johen, superou minha expectativa eu amei demais que perfeição. Personalizem a garrafa de vocês tbm com a Johen 🤗😍😍", 5),
@@ -149,7 +151,7 @@ def pagina(caminho, titulo, desc, corpo, atual="", extra_head="", head="", class
       <ul class="rod-ajuda">
         <li><b>Prazos:</b> o prazo de produção aparece em cada produto e começa depois da arte aprovada.</li>
         <li><b>Como enviar a arte:</b> mande na conversa do WhatsApp ou <a href="{FORM}">pelo formulário</a>. Não tem arte? <a href="{R}design/">A gente cria</a>.</li>
-        <li><b>Retirada:</b> na loja, no Jardim Selma. Combine o horário pelo WhatsApp.</li>
+        <li><b>Entrega:</b> retire na loja, no Jardim Selma, ou receba pelos Correios (PAC ou SEDEX).</li>
         <li><b>Pedidos grandes:</b> têm desconto. <a href="{wpp('Olá! Quero um orçamento para grande quantidade.')}">Peça seu orçamento</a></li>
       </ul>
     </div>
@@ -309,7 +311,7 @@ if PIX:
     # Pix copia e cola já com o valor do pedido (montado pelo site.js), como nos apps de delivery
     PAGAMENTO = (f'<div class="pix" id="bloco-pix" style="margin-top:18px" data-chave="{E(PIX_COPIA)}" data-nome="{PIX_NOME}" data-cidade="{PIX_CIDADE}" data-recebedor="{E(PIX_RECEBEDOR)}" data-sinal="{SINAL_PCT}">'
         f'<b>Pague o sinal de {SINAL_PCT}% com Pix</b>'
-        f'<p class="pag-txt">Pra começar a produção, a gente pede {SINAL_PCT}% de sinal: <b id="pix-valor"></b>. O restante você paga na retirada. Copie o código, abra o app do seu banco em <b>Pix › Copia e cola</b> e cole. O valor do sinal já vem preenchido.</p>'
+        f'<p class="pag-txt">Pra começar a produção, a gente pede {SINAL_PCT}% de sinal: <b id="pix-valor"></b>. O restante você paga na retirada (ou antes do envio, se for pelos Correios). Copie o código, abra o app do seu banco em <b>Pix › Copia e cola</b> e cole. O valor do sinal já vem preenchido.</p>'
         f'<p class="pag-txt"><b>Confira o recebedor:</b> no app do banco tem que aparecer <b>{E(PIX_RECEBEDOR)}</b>. Depois mande o comprovante do sinal no WhatsApp.</p>'
         '<code id="pix-codigo"></code>'
         '<button class="btn btn-turq" id="copiar-pix" type="button">Copiar código Pix</button>'
@@ -326,8 +328,25 @@ corpo = f'''<div class="wrap" style="max-width:720px">
 <div id="pedido-vazio" class="vazio" hidden><span class="vazio-ico" aria-hidden="true">{ICO['sacola']}</span><b>Seu pedido está vazio.</b><span>Escolha um produto e toque em “Adicionar ao pedido”.</span><a class="btn btn-pri" href="../">Ver produtos</a></div>
 <div id="pedido-cheio" hidden>
   <div class="itens" id="itens"></div>
+  <fieldset class="entrega" id="entrega" data-api="{E(FRETE_API)}">
+    <legend>Como você quer receber?</legend>
+    <label class="opcao"><input type="radio" name="entrega" value="retirada" checked><span><b>Retirar na loja</b><small>Grátis. Jardim Selma, São Paulo. Combine o horário pelo WhatsApp.</small></span></label>
+    <label class="opcao"><input type="radio" name="entrega" value="correios"><span><b>Receber pelos Correios</b><small>PAC ou SEDEX para todo o Brasil. O prazo dos Correios começa quando o pedido fica pronto.</small></span></label>
+    <div class="cep-bloco" id="cep-bloco" hidden>
+      <label for="cep">CEP</label>
+      <div class="cep-linha"><input id="cep" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000"><button class="btn btn-sec" id="calcular-frete" type="button">Calcular</button></div>
+      <a class="cep-nao-sei" href="https://buscacepinter.correios.com.br/app/endereco/index.php" target="_blank" rel="noopener">Não sei meu CEP</a>
+      <p class="cep-msg" id="cep-msg" role="status" aria-live="polite"></p>
+      <div id="cep-endereco" hidden>
+        <p class="cep-rua" id="cep-rua"></p>
+        <label for="cep-num">Número e complemento</label>
+        <input id="cep-num" autocomplete="address-line2" placeholder="Ex.: 120, apto 32" maxlength="60">
+      </div>
+      <div class="fretes" id="fretes"></div>
+    </div>
+  </fieldset>
   {f'''<div class="cupom" id="cupom" data-codigo="{CUPOM_NATAL[0]}" data-pct="{CUPOM_NATAL[1]}" data-min="{CUPOM_NATAL[2]}"><form id="cupom-form"><label for="cupom-cod">Tem cupom?</label><div class="cupom-linha-form"><input id="cupom-cod" autocomplete="off" autocapitalize="characters" placeholder="Ex.: {CUPOM_NATAL[0]}"><button class="btn btn-sec" type="submit">Aplicar</button></div></form><p class="cupom-status" id="cupom-status" role="status" aria-live="polite"></p><p class="cupom-desc" id="cupom-linha" hidden><span>Desconto do cupom</span><b id="cupom-valor"></b></p></div>''' if NATAL else ""}
-  <div class="total" style="margin-top:18px"><small>Total do pedido</small><strong id="pedido-total">R$ 0,00</strong></div>
+  <div class="total" style="margin-top:18px"><small>Total do pedido</small><strong id="pedido-total">R$ 0,00</strong><span id="total-frete"></span></div>
   {PAGAMENTO}
   <form class="finalizar" id="finalizar" novalidate>
     <h2>Finalizar pedido</h2>
@@ -344,7 +363,7 @@ corpo = f'''<div class="wrap" style="max-width:720px">
 <div id="pedido-feito" class="feito" hidden>
   <div class="feito-topo"><span class="feito-ico" aria-hidden="true">✓</span><div><h2>Pedido nº <span id="feito-num"></span> recebido!</h2><p class="pag-txt">Total de <b id="feito-total"></b>. A gente confere tudo e te chama no WhatsApp <b id="feito-wpp"></b>.</p></div></div>
   <div class="pix" id="feito-pix"><b>Pague o sinal de {SINAL_PCT}% com Pix: <span id="feito-sinal"></span></b>
-    <p class="pag-txt">Copie o código e cole no app do seu banco em <b>Pix › Copia e cola</b>. O valor do sinal já vem preenchido. O restante você paga na retirada.</p>
+    <p class="pag-txt">Copie o código e cole no app do seu banco em <b>Pix › Copia e cola</b>. O valor do sinal já vem preenchido. O restante você paga na retirada (ou antes do envio, se for pelos Correios).</p>
     <p class="pag-txt"><b>Confira o recebedor:</b> no app do banco tem que aparecer <b>{E(PIX_RECEBEDOR)}</b>. Chave Pix (e-mail): {E(PIX)}.</p>
     <code id="feito-pix-codigo"></code>
     <button class="btn btn-turq" id="feito-copiar" type="button">Copiar código Pix</button>
@@ -606,7 +625,7 @@ corpo = f'''
       <div><dt>Horário</dt><dd>Segunda a sábado, 11h às 20h</dd></div>
       <div><dt>Pagamento</dt><dd>Pix, dinheiro, débito e crédito</dd></div>
       <div><dt>Primeira compra</dt><dd>5% OFF</dd></div>
-      <div><dt>Retirada</dt><dd>Na loja. Combine o horário pelo WhatsApp</dd></div>
+      <div><dt>Entrega</dt><dd>Retirada na loja ou Correios para todo o Brasil</dd></div>
     </dl>
   </div></div>
 </section>
