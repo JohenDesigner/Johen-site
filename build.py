@@ -47,7 +47,7 @@ MERCADO_PAGO = "" # link de pagamento do Mercado Pago
 # É o endereço do App da Web do Apps Script (drive/Code.gs, termina em /exec). Vazio = não envia (o cliente manda no WhatsApp).
 ARQUIVOS_DRIVE = ""
 # Frete PAC/SEDEX: endereço da função do Cloudflare (veja frete-worker/LEIA-ME.md). Vazio = o frete é combinado no WhatsApp.
-FRETE_API = ""
+FRETE_API = "https://johen-frete.johengrafica.workers.dev"
 # Avaliações reais do Google (copie do perfil da loja). Vazio = a home só mostra o convite pra avaliar.
 AVALIACOES = [   # copiadas do Google em 2026-10-30 (nota 5,0 · 118 avaliações)
   ("Andressa Correia", "Recomendo muito a Johen, superou minha expectativa eu amei demais que perfeição. Personalizem a garrafa de vocês tbm com a Johen 🤗😍😍", 5),

@@ -501,8 +501,8 @@ body:has(.editor) .wpp-flut,body:has(.editor) .insta-flut{display:none}
 .cep-bloco{display:flex;flex-direction:column;gap:8px;padding-top:4px}
 .cep-bloco[hidden],#cep-endereco[hidden]{display:none}
 .cep-bloco label{font-weight:600;font-size:15px}
-.cep-bloco input{height:48px;border:1px solid #d3d6d6;border-radius:10px;padding:0 14px;background:var(--branco);font-size:16px;width:100%;min-width:0}
-.cep-bloco input:focus{border-color:var(--turquesa);outline:none}
+.cep-bloco input:not([type=radio]){height:48px;border:1px solid #d3d6d6;border-radius:10px;padding:0 14px;background:var(--branco);font-size:16px;width:100%;min-width:0}
+.cep-bloco input:not([type=radio]):focus{border-color:var(--turquesa);outline:none}
 .cep-linha{display:flex;gap:10px}
 .cep-linha input{max-width:200px;font-variant-numeric:tabular-nums}
 .cep-nao-sei{font-size:13px;color:var(--tinta-2);width:max-content}
