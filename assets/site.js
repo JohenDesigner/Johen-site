@@ -266,7 +266,7 @@ function iniciarEntrega(mudou) {
   const nada = { frete: () => null, texto: () => "Entrega: retirada na loja.", dados: () => ({ modo: "retirada" }), erro: () => null };
   if (!box) return nada;
   const api = box.dataset.api, cepIn = $("#cep"), msgEl = $("#cep-msg"), fretesEl = $("#fretes"), numIn = $("#cep-num");
-  let opcoes = [], escolhido = -1, end = null, cepFeito = "", buscando = false;
+  let opcoes = [], escolhido = -1, end = null, cepFeito = "", buscando = false, itensFrete = [], assinatura = "", rodada = 0;
   const salvo = (() => { try { return JSON.parse(localStorage.getItem("johen-entrega") || "{}"); } catch (e) { return {}; } })();
   const modo = () => $("input[name=entrega]:checked", box).value;
   const guardar = () => { try { localStorage.setItem("johen-entrega", JSON.stringify({ modo: modo(), cep: cepIn.value, num: numIn.value })); } catch (e) {} };
@@ -284,10 +284,12 @@ function iniciarEntrega(mudou) {
     const cep = cepIn.value.replace(/\D/g, "");
     if (cep.length !== 8) { aviso("Digite os 8 números do CEP.", true); cepIn.focus(); return; }
     if (cep === cepFeito) return;
+    const minha = ++rodada;
     cepFeito = cep; opcoes = []; escolhido = -1; end = null; fretesEl.innerHTML = ""; $("#cep-endereco").hidden = true;
     buscando = true; aviso("Procurando o CEP…"); mudou();
     try {
       const r = await (await fetch(`https://viacep.com.br/ws/${cep}/json/`)).json();
+      if (minha !== rodada) return;
       if (r.erro) { cepFeito = ""; buscando = false; aviso("Não achamos esse CEP. Confira os números.", true); mudou(); return; }
       end = r;
       $("#cep-rua").textContent = rua();
@@ -297,11 +299,18 @@ function iniciarEntrega(mudou) {
     if (!api) { buscando = false; aviso("O valor do frete a gente passa no WhatsApp, depois do pedido."); mudou(); return; }
     aviso("Calculando o frete…");
     try {
-      const r = await fetch(`${api.replace(/\/$/, "")}/?cep=${cep}`), d = await r.json();
-      if (!r.ok || !d.opcoes) throw new Error(d.erro || "");
+      // manda o que tem no pedido: a função estima tamanho e peso de cada item
+      const r = await fetch(api.replace(/\/$/, "") + "/", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cep, itens: itensFrete }) });
+      const d = await r.json();
+      if (minha !== rodada) return; // o CEP ou o pedido mudou enquanto calculava: vale o cálculo mais novo
+      if (!r.ok || !d.opcoes) throw Object.assign(new Error(d.erro || ""), { grande: !!d.grande });
       opcoes = d.opcoes; escolhido = 0; mostrarFretes();
       aviso(opcoes.length > 1 ? "Escolha como quer receber:" : "");
-    } catch (e) { aviso(e.message ? `${e.message} A gente combina o frete no WhatsApp.` : "Não deu pra calcular o frete agora. A gente passa o valor no WhatsApp.", true); }
+    } catch (e) {
+      if (minha !== rodada) return;
+      aviso(e.grande ? e.message : e.message ? `${e.message} A gente combina o frete no WhatsApp.` : "Não deu pra calcular o frete agora. A gente passa o valor no WhatsApp.", true);
+    }
     buscando = false; mudou();
   }
   function trocarModo() { $("#cep-bloco").hidden = modo() !== "correios"; guardar(); mudou(); }
@@ -316,6 +325,14 @@ function iniciarEntrega(mudou) {
   if (salvo.modo === "correios") { $("input[value=correios]", box).checked = true; cepIn.value = fmtCep(salvo.cep || ""); numIn.value = salvo.num || ""; }
   const correios = () => modo() === "correios";
   const pub = {
+    // chamado a cada desenho do pedido: se os itens mudaram, o frete é calculado de novo
+    itens(lista) {
+      itensFrete = lista.map(x => ({ c: x.c, nome: x.nome, desc: x.desc || "", qtd: x.qtd || 1 }));
+      const nova = JSON.stringify(itensFrete);
+      if (nova === assinatura) return;
+      const primeira = !assinatura; assinatura = nova;
+      if (!primeira && api && correios() && cepFeito) { cepFeito = ""; calcular(); }
+    },
     frete: () => correios() && opcoes[escolhido] ? opcoes[escolhido] : null,
     texto() {
       if (!correios()) return nada.texto();
@@ -391,6 +408,7 @@ function iniciarPedido() {
       linha.hidden = !desc; $("#cupom-valor").textContent = "− " + brl(desc);
     }
     // cupom vale só sobre os produtos; o frete (quando calculado no site) entra depois
+    ent.itens(itens);
     const fr = ent.frete();
     const totF = Math.round((tot - desc + (fr ? fr.preco : 0)) * 100) / 100;
     $("#pedido-total").textContent = brl(totF);
