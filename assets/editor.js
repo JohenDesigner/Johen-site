@@ -73,7 +73,11 @@
   if (MOD.tipo === "plano") document.getElementById("texto").placeholder = { cartao: "Ex.: Ana Souza · Confeitaria", panfleto: "Ex.: Inauguração sábado!", banner: "Ex.: Feliz aniversário, Ana!" }[MOD.obj] || "Ex.: Seu nome ou sua marca";
   const guia = document.querySelector(".ed-faixa-guia");
   if (MOD.guia) guia.querySelectorAll("span").forEach((el, i) => el.textContent = MOD.guia[i]); else guia.hidden = true;
-  const CORES = MOD.tipo === "plano" || MOD.soBranca ? [["Branca", "#f3f3f1"]] : MOD.tipo === "camiseta" ? [["Branca", "#f3f3f1"], ["Preta", "#1d1e20"]]
+  // camisetas de algodão (p3 e p8): as 12 cores básicas de malha; dry fit e poliéster continuam branca e preta
+  const ALGODAO = cId === "camisetas" && ["p3", "p8"].includes(pId);
+  const CORES_ALGODAO = [["Branca", "#f3f3f1"], ["Preta", "#1d1e20"], ["Cinza Mescla", "#a7a9ac"], ["Azul Marinho", "#1f2a44"], ["Azul Royal", "#2550a8"],
+    ["Vermelha", "#c8202f"], ["Vinho", "#6b1e2e"], ["Laranja", "#ef6a1f"], ["Amarela", "#f5c518"], ["Verde Bandeira", "#1f7a3d"], ["Rosa Pink", "#e0407e"], ["Roxa", "#5b2d86"]];
+  const CORES = MOD.tipo === "plano" || MOD.soBranca ? [["Branca", "#f3f3f1"]] : ALGODAO ? CORES_ALGODAO : MOD.tipo === "camiseta" ? [["Branca", "#f3f3f1"], ["Preta", "#1d1e20"]]
     : MOD.tipo === "copo" ? [["Preto", "#1e1f21"], ["Branco", "#f4f4f2"]]
     : [["Branca", "#ffffff"], ["Vermelha", "#d6312b"], ["Preta", "#222222"], ["Azul", "#1f5fbf"], ["Verde", "#2f9e57"], ["Amarela", "#f2c230"], ["Rosa", "#ec7fb0"]];
   let produto = null, detalhe = "#ffffff", fundoCaneca = corDoCorpo ? CORES[0][1] : "#ffffff", corNome = corDoCorpo ? CORES[0][0] : "Branca";
@@ -570,7 +574,7 @@
     if (/mágica/i.test(produto.nome)) { fundoCaneca = "#2a2a2a"; detalhe = "#2a2a2a"; corNome = "Preta (mágica)"; }
     if (lista && lista.length > 1) {   // uma cor só (sublimação): nem mostra a escolha
       coresBox.hidden = false;
-      coresBox.querySelector("div").innerHTML = lista.map(([n, c], i) => `<button class="cor" style="--c:${c}" aria-label="${n}" aria-pressed="${i === 0 && !colorida}" data-c="${c}" data-n="${n}"></button>`).join("");
+      coresBox.querySelector("div").innerHTML = lista.map(([n, c], i) => `<button class="cor" style="--c:${c}" aria-label="${n}" title="${n}" aria-pressed="${i === 0 && !colorida}" data-c="${c}" data-n="${n}"></button>`).join("");
       coresBox.addEventListener("click", e => { const b = e.target.closest(".cor"); if (!b) return;
         coresBox.querySelectorAll(".cor").forEach(x => x.setAttribute("aria-pressed", x === b)); if (corDoCorpo) fundoCaneca = b.dataset.c; else detalhe = b.dataset.c; corNome = b.dataset.n; desenhar(); });
     }
