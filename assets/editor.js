@@ -7,7 +7,7 @@
   const cId = q.get("c") || "canecas", pId = q.get("p") || "p1";
   // modelos: medidas da área em cm (largura x altura) vindas da descrição do produto
   const MODELOS = {
-    caneca:  { tipo: "caneca", w: 20, h: 8.5, laser: false, obj: "caneca", rot: "Área de impressão", sub: "volta toda a caneca · 20 x 8,5 cm", guia: ["‹ lado da alça", "frente", "lado da alça ›"] },
+    caneca:  { tipo: "caneca", w: 21, h: 9.5, laser: false, obj: "caneca", rot: "Área de impressão", sub: "volta toda a caneca · 21 x 9,5 cm", guia: ["‹ lado da alça", "frente", "lado da alça ›"] },
     copo:    { tipo: "copo", w: 4.8, h: 12, laser: true, obj: "copo", rot: "Área de gravação a laser", sub: "frente do copo · 4,8 x 12 cm", guia: null },
     copo360: { tipo: "copo", w: 25.7, h: 12, laser: true, volta: true, obj: "copo", rot: "Área de gravação a laser", sub: "volta todo o copo (360°) · 12 cm de altura", guia: ["‹ costas", "frente", "costas ›"] },
     // camiseta DTF: estampa até 28 x 35 cm (aprox. A3) na frente; nas "Frente e Verso", também nas costas

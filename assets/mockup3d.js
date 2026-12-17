@@ -46,7 +46,7 @@ async function iniciar() {
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   const luz = new T.DirectionalLight(0xffffff, 0.9); luz.position.set(-2, 3, 2.5); scene.add(luz);
   const camera = new T.PerspectiveCamera(28, 1, 0.1, 20);
-  const MOD = (window.CanecaArte && window.CanecaArte.modelo) || { tipo: "caneca", w: 20, h: 8.5 };
+  const MOD = (window.CanecaArte && window.CanecaArte.modelo) || { tipo: "caneca", w: 21, h: 9.5 };
   const caneca = new T.Group(); scene.add(caneca);           // grupo que gira (caneca ou copo)
   const TW = Math.min(3072, renderer.capabilities.maxTextureSize);
   const V = (x, y) => new T.Vector2(x, y);
